@@ -1,0 +1,41 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # APP VM — host metrics (CPU, RAM, disk, network)
+  - job_name: app-vm-node
+    static_configs:
+      - targets: ["APP_VM_IP:9100"]
+        labels:
+          vm: app
+          role: k3s
+
+  # APP VM — container metrics (K3s pods + Docker)
+  - job_name: app-vm-cadvisor
+    static_configs:
+      - targets: ["APP_VM_IP:8081"]
+        labels:
+          vm: app
+          role: k3s
+
+  # DevOps VM — host metrics (optional but useful)
+  - job_name: devops-vm-node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          vm: devops
+          role: jenkins
+
+  # DevOps VM — container metrics (Jenkins container etc.)
+  - job_name: devops-vm-cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+        labels:
+          vm: devops
+          role: jenkins
+
+  # Prometheus self-check
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

@@ -1,0 +1,28 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://DEVOPS_VM_IP:3100/loki/api/v1/push
+
+scrape_configs:
+  # K3s pod logs
+  - job_name: k3s-pods
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: k3s
+          vm: app
+          __path__: /var/log/pods/*/*/*.log
+
+  # Symlinked container logs (same content, useful labels)
+  - job_name: k3s-containers
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: k3s-containers
+          vm: app
+          __path__: /var/log/containers/*.log
